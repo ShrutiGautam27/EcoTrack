@@ -1,0 +1,4 @@
+.claude/
+backup-v2/
+*.log
+.DS_Store

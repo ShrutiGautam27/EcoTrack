@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EcoTrack — Grow a lighter footprint</title>
+  <meta name="description" content="EcoTrack is a private, India-calibrated carbon footprint tracker. Log everyday choices, see their real impact, and grow your grove.">
+  <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1411" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231f6f4a'/%3E%3Cpath d='M15 24a8 8 0 0 1-1.3-15.8C20 7 21.7 6.5 24 4c1.1 2.3 2.2 4.8 2.2 9.1C26.2 19.4 20.9 24 15 24z' fill='%23bfe3a8'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    /* Apply theme before first paint to avoid a flash */
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('ecotrack_india_settings_v1') || '{}');
+        var t = s.theme || 'system';
+        if (t === 'system') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- ==================== ICON SPRITE ==================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+      <symbol id="i-sun-leaf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.2.3 1.7 1.3 2.7 2.5 2.7z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 15h6"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+      <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol>
+      <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <!-- Sector icons -->
+      <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2.2-5.2A2 2 0 0 1 7 5.6h10a2 2 0 0 1 1.8 1.2L21 12v5h-2"/><path d="M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.7s-6.5 6.6-6.5 11.6a6.5 6.5 0 0 0 13 0c0-5-6.5-11.6-6.5-11.6z"/></symbol>
+      <symbol id="i-food" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M12 7c0-2 1-3 3-4M8 8c-.5-1.5 0-3 1.5-4M16 8c1-1 2.5-1.3 3.5-1"/></symbol>
+      <symbol id="i-waste" viewBox="0 0 24 24"><path d="M4 7h16l-1.4 13a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8z"/><path d="M9 7V4h6v3"/><path d="m9.5 14 2.5-2.5 2.5 2.5M12 11.5V18"/></symbol>
+    </defs>
+  </svg>
+
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <div class="app">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a href="#today" class="brand" aria-label="EcoTrack home">
+        <span class="brand-mark"><svg class="ic"><use href="#i-leaf"/></svg></span>
+        <span class="brand-name">EcoTrack</span>
+        <span class="brand-tag">India</span>
+      </a>
+
+      <button type="button" class="cmdk-trigger" data-action="palette">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <span>Search or jump to…</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <nav class="nav">
+        <a class="nav-link" href="#today" data-route="today"><svg class="ic"><use href="#i-sun-leaf"/></svg><span>Today</span><kbd>1</kbd></a>
+        <a class="nav-link" href="#insights" data-route="insights"><svg class="ic"><use href="#i-chart"/></svg><span>Insights</span><kbd>2</kbd></a>
+        <a class="nav-link" href="#history" data-route="history"><svg class="ic"><use href="#i-list"/></svg><span>History</span><kbd>3</kbd></a>
+        <a class="nav-link" href="#missions" data-route="missions"><svg class="ic"><use href="#i-trophy"/></svg><span>Missions</span><span class="nav-badge" id="navMissionBadge" hidden></span><kbd>4</kbd></a>
+        <a class="nav-link" href="#simulator" data-route="simulator"><svg class="ic"><use href="#i-flask"/></svg><span>Simulator</span><kbd>5</kbd></a>
+        <div class="nav-sep"></div>
+        <a class="nav-link" href="#learn" data-route="learn"><svg class="ic"><use href="#i-book"/></svg><span>Methodology</span><kbd>6</kbd></a>
+        <a class="nav-link" href="#settings" data-route="settings"><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span><kbd>7</kbd></a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a href="#missions" class="mini-level" id="sidebarLevel"></a>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button type="button" data-theme-set="light" aria-label="Light theme" title="Light"><svg class="ic"><use href="#i-sun"/></svg></button>
+          <button type="button" data-theme-set="system" aria-label="Match system theme" title="System"><svg class="ic"><use href="#i-monitor"/></svg></button>
+          <button type="button" data-theme-set="dark" aria-label="Dark theme" title="Dark"><svg class="ic"><use href="#i-moon"/></svg></button>
+        </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" data-action="close-menu"></div>
+
+    <!-- ==================== MAIN ==================== -->
+    <div class="main-col">
+      <header class="topbar">
+        <button type="button" class="icon-btn only-mobile" data-action="menu" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+        <div class="topbar-title">
+          <span class="eyebrow" id="topEyebrow"></span>
+          <h1 id="pageTitle">Today</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn only-mobile" data-action="palette" aria-label="Search"><svg class="ic"><use href="#i-search"/></svg></button>
+          <button type="button" class="btn btn-primary hide-mobile" data-action="log"><svg class="ic"><use href="#i-plus"/></svg><span>Log activity</span><kbd class="kbd-on-primary">N</kbd></button>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+
+        <!-- ================= TODAY ================= -->
+        <section class="view" id="view-today" aria-labelledby="pageTitle">
+          <div id="onboarding"></div>
+
+          <div class="today-hero">
+            <article class="card budget-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">Today's carbon budget</span>
+                  <h2 class="display" id="budgetHeadline">—</h2>
+                </div>
+                <span class="pill" id="budgetPill"></span>
+              </div>
+              <div class="budget-body">
+                <div class="ring-wrap" id="budgetRing"></div>
+                <div class="budget-side">
+                  <div id="budgetBreakdown" class="sector-bars"></div>
+                  <button type="button" class="btn btn-soft btn-sm" data-action="log"><svg class="ic"><use href="#i-plus"/></svg>Add to today</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card grove-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">Your grove</span>
+                  <h2 class="display" id="groveTitle">Seedling</h2>
+                </div>
+                <span class="pill" id="grovePill"></span>
+              </div>
+              <div class="grove-stage" id="groveStage" aria-hidden="true"></div>
+              <p class="grove-text" id="groveText"></p>
+              <div class="xp-track"><span id="groveXpFill"></span></div>
+              <div class="xp-meta" id="groveXpMeta"></div>
+            </article>
+          </div>
+
+          <section class="block">
+            <div class="block-head">
+              <div>
+                <h3>One-tap log</h3>
+                <p>Tap a common activity to log it for today instantly. You can always undo.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="repeat-yesterday"><svg class="ic"><use href="#i-repeat"/></svg>Repeat yesterday</button>
+            </div>
+            <div class="quick-row" id="quickRow"></div>
+          </section>
+
+          <div class="stat-row" id="todayStats"></div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <h3>Today's log</h3>
+                <a href="#history" class="link">Full history <svg class="ic"><use href="#i-arrow"/></svg></a>
+              </div>
+              <div id="todayList"></div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <h3>What we noticed</h3>
+                <a href="#insights" class="link">Insights <svg class="ic"><use href="#i-arrow"/></svg></a>
+              </div>
+              <div id="todayInsights" class="insight-list"></div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="card mission-preview" id="todayMission"></article>
+            <article class="card tip-card" id="todayTip"></article>
+          </div>
+        </section>
+
+        <!-- ================= INSIGHTS ================= -->
+        <section class="view" id="view-insights" aria-labelledby="pageTitle">
+          <div class="toolbar">
+            <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
+              <button type="button" data-range="7">7 days</button>
+              <button type="button" data-range="30">30 days</button>
+              <button type="button" data-range="90">90 days</button>
+              <button type="button" data-range="all">All time</button>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-action="copy-summary"><svg class="ic"><use href="#i-copy"/></svg>Copy summary</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="export-csv"><svg class="ic"><use href="#i-download"/></svg>CSV</button>
+            </div>
+          </div>
+
+          <div class="stat-row" id="insightStats"></div>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Daily emissions</h3>
+                <p class="muted small">Stacked by sector · dashed line is your daily target</p>
+              </div>
+            </div>
+            <div class="chart-box tall"><canvas id="trendChart" role="img" aria-label="Daily emissions stacked by sector"></canvas></div>
+            <div class="empty-inline" id="trendEmpty" hidden></div>
+          </article>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head"><h3>Where it comes from</h3></div>
+              <div class="donut-wrap">
+                <div class="chart-box donut-box">
+                  <canvas id="donutChart" role="img" aria-label="Emissions by sector"></canvas>
+                  <div class="donut-center" id="donutCenter"></div>
+                </div>
+                <div class="legend" id="donutLegend"></div>
+              </div>
+              <div class="empty-inline" id="donutEmpty" hidden></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>How you compare</h3>
+                  <p class="muted small">Average kg CO₂e per day</p>
+                </div>
+              </div>
+              <div id="compareBars" class="compare-bars"></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h3>Footprint calendar</h3>
+                <p class="muted small">Last 20 weeks · each square is one day, coloured against your target</p>
+              </div>
+              <div class="heat-legend">
+                <span>Lighter</span><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span>Heavier</span>
+              </div>
+            </div>
+            <div class="heatmap-scroll"><div class="heatmap" id="heatmap"></div></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h3>Biggest contributors</h3></div>
+            <div id="topActs" class="top-acts"></div>
+          </article>
+        </section>
+
+        <!-- ================= HISTORY ================= -->
+        <section class="view" id="view-history" aria-labelledby="pageTitle">
+          <div class="toolbar wrap">
+            <label class="search">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <input type="search" id="historySearch" placeholder="Search activities or notes" aria-label="Search history">
+              <kbd>/</kbd>
+            </label>
+            <select id="historySort" class="select" aria-label="Sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="highest">Highest emissions</option>
+              <option value="lowest">Lowest emissions</option>
+            </select>
+            <button type="button" class="btn btn-ghost btn-sm" data-action="export-csv"><svg class="ic"><use href="#i-download"/></svg>Export CSV</button>
+          </div>
+          <div class="chips" id="historyChips" role="group" aria-label="Filter by sector"></div>
+          <div class="history-summary" id="historySummary"></div>
+          <div id="historyList"></div>
+        </section>
+
+        <!-- ================= MISSIONS ================= -->
+        <section class="view" id="view-missions" aria-labelledby="pageTitle">
+          <div class="card missions-hero" id="missionsHero"></div>
+          <div class="block-head">
+            <div>
+              <h3>Today's challenges</h3>
+              <p>Do it in real life, then tick it off. Each mission counts once per day.</p>
+            </div>
+          </div>
+          <div class="mission-grid" id="missionGrid"></div>
+          <div class="block-head">
+            <div>
+              <h3>Badges</h3>
+              <p>Milestones for staying consistent.</p>
+            </div>
+          </div>
+          <div class="badge-grid" id="badgeGrid"></div>
+        </section>
+
+        <!-- ================= SIMULATOR ================= -->
+        <section class="view" id="view-simulator" aria-labelledby="pageTitle">
+          <div class="block-head">
+            <div>
+              <h3>Start from a common swap</h3>
+              <p>Pick a scenario, then fine-tune the numbers below.</p>
+            </div>
+          </div>
+          <div class="preset-grid" id="presetGrid"></div>
+
+          <div class="sim-layout" id="simAnchor">
+            <article class="card sim-form">
+              <div class="field">
+                <span class="field-label">Sector</span>
+                <div class="chips" id="simSectorChips" role="group" aria-label="Simulator sector"></div>
+              </div>
+
+              <div class="sim-side side-a">
+                <span class="side-tag">A · Current habit</span>
+                <select id="simA" class="select" aria-label="Scenario A activity"></select>
+                <div class="input-unit"><input type="number" id="simQtyA" class="input" min="0" step="any" inputmode="decimal" aria-label="Scenario A daily quantity"><span id="simUnitA">km</span><em>per day</em></div>
+              </div>
+
+              <button type="button" class="swap-btn" data-action="sim-swap" aria-label="Swap A and B"><svg class="ic"><use href="#i-swap"/></svg></button>
+
+              <div class="sim-side side-b">
+                <span class="side-tag">B · Greener alternative</span>
+                <select id="simB" class="select" aria-label="Scenario B activity"></select>
+                <div class="input-unit"><input type="number" id="simQtyB" class="input" min="0" step="any" inputmode="decimal" aria-label="Scenario B daily quantity"><span id="simUnitB">km</span><em>per day</em></div>
+              </div>
+
+              <div class="field">
+                <span class="field-label">Over</span>
+                <div class="seg" id="simHorizon" role="group" aria-label="Time horizon">
+                  <button type="button" data-days="1">1 day</button>
+                  <button type="button" data-days="30">1 month</button>
+                  <button type="button" data-days="365">1 year</button>
+                  <button type="button" data-days="1825">5 years</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card sim-result" id="simResult" aria-live="polite"></article>
+          </div>
+        </section>
+
+        <!-- ================= LEARN / METHODOLOGY ================= -->
+        <section class="view" id="view-learn" aria-labelledby="pageTitle">
+          <article class="card formula-card">
+            <span class="eyebrow">The one formula behind every number</span>
+            <div class="formula">
+              <span class="f-term">Quantity</span><span class="f-op">×</span><span class="f-term">Emission factor</span><span class="f-op">=</span><span class="f-term accent">kg CO₂e</span>
+            </div>
+            <p class="muted">Example: 10 kWh of grid electricity × 0.6751 kg CO₂/kWh (CEA v22.0) = <strong>6.75 kg CO₂e</strong>. Every entry in EcoTrack stores its factor, source and formula so you can audit it.</p>
+          </article>
+
+          <div class="grid-3">
+            <article class="card scope-card"><span class="scope-num">1</span><h3>Scope 1 · Direct</h3><p>Fuel burned in vehicles you use — the tailpipe emissions of petrol bikes, cars and CNG autos.</p></article>
+            <article class="card scope-card"><span class="scope-num">2</span><h3>Scope 2 · Grid</h3><p>Electricity generated elsewhere to power your home, geyser, metro or EV. India's grid averages 0.6751 kg CO₂/kWh.</p></article>
+            <article class="card scope-card"><span class="scope-num">3</span><h3>Scope 3 · Lifecycle</h3><p>Upstream farming emissions behind food, and the methane released as waste decomposes.</p></article>
+          </div>
+
+          <div class="grid-2">
+            <article class="card baseline-card">
+              <span class="big-num">5.3<small> kg/day</small></span>
+              <h3>India national per-capita</h3>
+              <p class="muted">~1.95 t/year. Covers the whole economy — industry, power plants, logistics — divided across the population. Source: World Bank / MoEFCC / EDGAR 2022.</p>
+            </article>
+            <article class="card baseline-card">
+              <span class="big-num accent">3.0<small> kg/day</small></span>
+              <h3>Household lifestyle target</h3>
+              <p class="muted">A manageable benchmark for direct personal choices (power, travel, food, waste). Educational, not a statutory quota — set your own in Settings.</p>
+            </article>
+          </div>
+
+          <div class="toolbar">
+            <h3 class="toolbar-title">Emission factor library</h3>
+            <label class="search">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <input type="search" id="factorSearch" placeholder="Filter factors, sources…" aria-label="Filter emission factors">
+            </label>
+          </div>
+          <div id="factorList" class="factor-list"></div>
+        </section>
+
+        <!-- ================= SETTINGS ================= -->
+        <section class="view" id="view-settings" aria-labelledby="pageTitle">
+          <div class="settings-grid">
+            <article class="card">
+              <h3 class="card-title">Profile & goal</h3>
+              <label class="field">
+                <span class="field-label">What should we call you?</span>
+                <input type="text" id="setName" class="input" maxlength="30" placeholder="Your first name" autocomplete="given-name">
+              </label>
+              <div class="field">
+                <label class="field-label" for="setTarget">Daily carbon target <b id="setTargetVal">3.0 kg</b></label>
+                <input type="range" id="setTarget" class="range" min="1" max="10" step="0.5">
+                <div class="range-marks"><span>1 kg</span><span>India household 3.0</span><span>National 5.3</span><span>10 kg</span></div>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3 class="card-title">Appearance</h3>
+              <div class="field">
+                <span class="field-label">Theme</span>
+                <div class="seg seg-wide" id="themeSeg" role="group" aria-label="Theme">
+                  <button type="button" data-theme-set="light"><svg class="ic"><use href="#i-sun"/></svg>Light</button>
+                  <button type="button" data-theme-set="system"><svg class="ic"><use href="#i-monitor"/></svg>System</button>
+                  <button type="button" data-theme-set="dark"><svg class="ic"><use href="#i-moon"/></svg>Dark</button>
+                </div>
+              </div>
+              <p class="muted small">Animations automatically respect your system's reduced-motion setting.</p>
+            </article>
+
+            <article class="card">
+              <h3 class="card-title">Your data</h3>
+              <div class="set-row">
+                <div><h4>Export spreadsheet</h4><p>All activities as a CSV file.</p></div>
+                <button type="button" class="btn btn-soft btn-sm" data-action="export-csv"><svg class="ic"><use href="#i-download"/></svg>CSV</button>
+              </div>
+              <div class="set-row">
+                <div><h4>Backup & restore</h4><p>Everything — activities, missions, settings — in one JSON file.</p></div>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-soft btn-sm" data-action="export-json"><svg class="ic"><use href="#i-download"/></svg>Backup</button>
+                  <button type="button" class="btn btn-soft btn-sm" data-action="import-json"><svg class="ic"><use href="#i-upload"/></svg>Restore</button>
+                </div>
+              </div>
+              <div class="set-row">
+                <div><h4>Sample data</h4><p>Three weeks of realistic Indian entries to explore with.</p></div>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-soft btn-sm" data-action="seed-demo">Load</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-action="remove-demo">Remove</button>
+                </div>
+              </div>
+              <div class="set-row">
+                <div><h4>Storage</h4><p id="storageInfo">—</p></div>
+              </div>
+              <div class="set-row danger-row">
+                <div><h4>Reset everything</h4><p>Delete all activities from this browser.</p></div>
+                <button type="button" class="btn btn-danger btn-sm" data-action="reset-all"><svg class="ic"><use href="#i-trash"/></svg>Reset</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3 class="card-title">Keyboard shortcuts</h3>
+              <ul class="shortcut-list" id="shortcutList"></ul>
+              <p class="muted small privacy-note"><svg class="ic"><use href="#i-leaf"/></svg>Your data never leaves this device. Everything is stored in your browser's local storage.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span>EcoTrack · India edition · factors from CEA, ARAI, BEE, CPCB &amp; peer-reviewed literature</span>
+        <span>Private by design — data stays in your browser</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="bottom-nav" aria-label="Quick navigation">
+    <a href="#today" data-route="today"><svg class="ic"><use href="#i-sun-leaf"/></svg><span>Today</span></a>
+    <a href="#insights" data-route="insights"><svg class="ic"><use href="#i-chart"/></svg><span>Insights</span></a>
+    <button type="button" class="fab" data-action="log" aria-label="Log activity"><svg class="ic"><use href="#i-plus"/></svg></button>
+    <a href="#history" data-route="history"><svg class="ic"><use href="#i-list"/></svg><span>History</span></a>
+    <a href="#missions" data-route="missions"><svg class="ic"><use href="#i-trophy"/></svg><span>Missions</span></a>
+  </nav>
+
+  <!-- ==================== LOG ACTIVITY SHEET ==================== -->
+  <div class="modal" id="logModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+      <header class="sheet-head">
+        <h2 id="logTitle">Log an activity</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <form id="logForm" novalidate>
+        <div class="sheet-body">
+          <div class="field">
+            <span class="field-label">Sector</span>
+            <div class="sector-picker" id="sectorPicker" role="radiogroup" aria-label="Sector"></div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">What did you do?</span>
+            <div class="type-picker" id="typePicker" role="radiogroup" aria-label="Activity type"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="qtyInput">How much?</label>
+            <div class="qty-row">
+              <button type="button" class="step-btn" data-step="-1" aria-label="Decrease">−</button>
+              <div class="input-unit big"><input type="number" id="qtyInput" class="input" min="0" step="any" inputmode="decimal" placeholder="0"><span id="qtyUnit">km</span></div>
+              <button type="button" class="step-btn" data-step="1" aria-label="Increase">+</button>
+            </div>
+            <div class="chips chips-sm" id="qtyChips"></div>
+            <details class="helper" id="applianceHelper">
+              <summary><svg class="ic"><use href="#i-sparkle"/></svg>Not sure about kWh? Estimate from appliances</summary>
+              <div class="helper-row">
+                <select id="applianceSelect" class="select" aria-label="Appliance"></select>
+                <div class="input-unit"><input type="number" id="applianceHours" class="input" value="1" min="0" step="0.5" aria-label="Hours used"><span>hrs</span></div>
+                <button type="button" class="btn btn-soft btn-sm" id="applianceAdd">Add</button>
+              </div>
+              <p class="muted small" id="applianceNote"></p>
+            </details>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label class="field-label" for="dateInput">When?</label>
+              <div class="date-row">
+                <div class="chips chips-sm" id="dateChips">
+                  <button type="button" class="chip" data-date-offset="0">Today</button>
+                  <button type="button" class="chip" data-date-offset="-1">Yesterday</button>
+                </div>
+                <input type="date" id="dateInput" class="input">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="notesInput">Note <span class="muted">(optional)</span></label>
+              <input type="text" id="notesInput" class="input" maxlength="140" placeholder="e.g. Office commute">
+            </div>
+          </div>
+
+          <div class="form-error" id="formError" role="alert" hidden></div>
+          <div class="preview" id="logPreview" aria-live="polite"></div>
+        </div>
+        <footer class="sheet-foot">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <span class="spacer"></span>
+          <button type="submit" class="btn btn-soft" data-submit="again" id="btnSaveAgain">Save & add another</button>
+          <button type="submit" class="btn btn-primary" data-submit="close" id="btnSave">Save</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM DIALOG ==================== -->
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <h2 id="confirmTitle">Are you sure?</h2>
+      <p id="confirmText"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMMAND PALETTE ==================== -->
+  <div class="modal modal-top" id="paletteModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+      <label class="palette-input">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input type="text" id="paletteInput" placeholder="Type a command, page or activity…" autocomplete="off" aria-controls="paletteList">
+        <kbd>Esc</kbd>
+      </label>
+      <ul class="palette-list" id="paletteList" role="listbox"></ul>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
